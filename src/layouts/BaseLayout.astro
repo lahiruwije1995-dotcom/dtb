@@ -1,0 +1,217 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  articleSchema?: Record<string, any> | null;
+}
+
+const {
+  title,
+  description = 'Latest AI Tools, Tech Fixes, Gaming Guides & Future Innovations',
+  image = '',
+  articleSchema = null
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/rss.xml" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={articleSchema ? 'article' : 'website'} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={image} />}
+
+    {articleSchema && (
+      <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+    )}
+
+    <!-- Instant Dark Mode Detection (Zero Flash) -->
+    <script is:inline>
+      (function () {
+        const saved = localStorage.getItem('dtb_theme');
+        if (saved === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+
+    <style is:global>
+      :root {
+        --bg: #0b0f19;
+        --surface: #111827;
+        --accent: #00e5ff;
+        --accent-soft: rgba(0, 229, 255, 0.12);
+        --text-main: #f3f4f6;
+        --text-muted: #9ca3af;
+        --border: #1f2937;
+      }
+      [data-theme='light'] {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --accent: #0284c7;
+        --accent-soft: rgba(2, 132, 199, 0.1);
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --border: #e2e8f0;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+        background: var(--bg);
+        color: var(--text-main);
+        line-height: 1.75;
+        font-size: 16.5px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 16px 0;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+      .header-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      .site-title {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--text-main);
+        letter-spacing: -0.5px;
+      }
+      .site-title span {
+        color: var(--accent);
+      }
+      .nav-wrap {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      nav {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      nav a {
+        color: var(--text-main);
+        font-size: 0.92rem;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 6px;
+      }
+      nav a:hover {
+        background: var(--accent-soft);
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .theme-btn {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        padding: 5px 13px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      main {
+        min-height: 75vh;
+        padding: 32px 0;
+      }
+      footer {
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        color: var(--text-muted);
+        text-align: center;
+        padding: 24px 0;
+        margin-top: 48px;
+        font-size: 0.88rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-inner">
+        <a href="/" class="site-title">DTB Tech<span>.</span></a>
+        <div class="nav-wrap">
+          <nav>
+            <a href="/">Home</a>
+            <a href="/category/ai-news">AI News</a>
+            <a href="/category/tech-fixes">Tech Fixes</a>
+            <a href="/category/gaming">Gaming</a>
+            <a href="/category/gadgets">Gadgets</a>
+          </nav>
+          <button id="themeBtn" class="theme-btn" type="button">Light Mode</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>&copy; {new Date().getFullYear()} DTB Tech &bull; Fast, Automated Tech &amp; AI Insights</p>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        const btn = document.getElementById('themeBtn');
+        const root = document.documentElement;
+        function sync() {
+          btn.textContent = root.getAttribute('data-theme') === 'light' ? 'Dark Mode' : 'Light Mode';
+        }
+        sync();
+        btn.addEventListener('click', function () {
+          const isLight = root.getAttribute('data-theme') === 'light';
+          if (isLight) {
+            root.removeAttribute('data-theme');
+            localStorage.setItem('dtb_theme', 'dark');
+          } else {
+            root.setAttribute('data-theme', 'light');
+            localStorage.setItem('dtb_theme', 'light');
+          }
+          sync();
+        });
+      })();
+    </script>
+  </body>
+</html>
