@@ -1,0 +1,140 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout
+  title="DTB Tech - AI Tools, Troubleshooting & Future Tech Guides"
+  description="Daily AI tools, step-by-step tech troubleshooting guides, gaming optimizations, and smart gadget insights."
+>
+  <section class="hero">
+    <h1>Future Tech, AI Workflows &amp; Practical Fixes</h1>
+    <p>Actionable guides and emerging tech insights updated three times daily.</p>
+  </section>
+
+  <div class="posts-grid">
+    {posts.map((post) => (
+      <article class="post-card">
+        {post.data.image && (
+          <a href={`/blog/${post.id}/`}>
+            <img src={post.data.image} alt={post.data.title} class="card-img" loading="lazy" />
+          </a>
+        )}
+        <div class="card-body">
+          <span class="badge">{post.data.category}</span>
+          <h2>
+            <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+          </h2>
+          <p class="desc">{post.data.description}</p>
+          <div class="card-meta">
+            <time datetime={post.data.pubDate.toISOString()}>
+              {post.data.pubDate.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+              })}
+            </time>
+            <a href={`/blog/${post.id}/`} class="read-link">Read Guide &rarr;</a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    margin-bottom: 28px;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .hero h1 {
+    font-size: 1.8rem;
+    margin-bottom: 6px;
+  }
+  .hero p {
+    color: var(--text-muted);
+  }
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+  }
+  @media (max-width: 700px) {
+    .posts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .post-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .post-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+  .card-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-body {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .badge {
+    align-self: flex-start;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .post-card h2 {
+    font-size: 1.25rem;
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+  .post-card h2 a {
+    color: var(--text-main);
+    text-decoration: none;
+  }
+  .post-card h2 a:hover {
+    color: var(--accent);
+  }
+  .desc {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+    flex: 1;
+  }
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .read-link {
+    font-weight: 700;
+  }
+</style>
