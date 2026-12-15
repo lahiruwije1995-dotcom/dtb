@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const categories = ['AI News', 'Tech Fixes', 'Gaming', 'Gadgets', 'Robotics'];
+  return categories.map((cat) => ({
+    params: { category: cat.toLowerCase().replace(/\s+/g, '-') },
+    props: { categoryName: cat }
+  }));
+}
+
+const { categoryName } = Astro.props;
+const allPosts = await getCollection('posts');
+const posts = allPosts
+  .filter((p) => p.data.category.toLowerCase() === categoryName.toLowerCase())
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout title={`${categoryName} - DTB Tech`} description={`Latest articles in ${categoryName}`}>
+  <h1 style="margin-bottom: 22px;">Category: <span style="color: var(--accent);">{categoryName}</span></h1>
+
+  {posts.length === 0 ? (
+    <p style="color: var(--text-muted);">No articles published in this category yet.</p>
+  ) : (
+    <ul style="list-style: none; display: grid; gap: 16px;">
+      {posts.map((post) => (
+        <li style="background: var(--surface); border: 1px solid var(--border); padding: 18px; border-radius: 10px;">
+          <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
+          <p style="color: var(--text-muted); margin-top: 6px;">{post.data.description}</p>
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>
